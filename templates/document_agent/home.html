@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Summarization Agent - AI Agents Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .input-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px 20px;
+            background: #f8f9ff;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .tab-button:last-child {
+            border-right: none;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-button:hover:not(.active) {
+            background: #e8ebff;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .url-input-section {
+            text-align: center;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn, .process-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin: 10px;
+        }
+
+        .upload-btn:hover, .process-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .process-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+
+        .process-btn:hover {
+            box-shadow: 0 10px 20px rgba(17, 153, 142, 0.3);
+        }
+
+        .process-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #d63031;
+            display: none;
+        }
+
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .summary-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+            text-align: justify;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .source-info {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #e0e0e0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .selected-file {
+            background: #e6ffe6;
+            color: #00b894;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .input-tabs {
+                flex-direction: column;
+            }
+
+            .tab-button {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+
+            .tab-button:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Document Summarization Agent</h1>
+            <p>Summarize documents and web content with AI-powered analysis</p>
+        </div>
+
+        <div class="nav-bar">
+            <div class="nav-links">
+                <a href="/">Dashboard</a>
+                <a href="/conversation/">Conversation Agent</a>
+                <a href="/image/">Image Agent</a>
+                <a href="/document/" class="active">Document Agent</a>
+            </div>
+            <a href="/auth/logout/" class="logout-btn">Logout</a>
+        </div>
+
+        <div class="main-content">
+            <div class="input-tabs">
+                <button class="tab-button active" onclick="switchTab('url')">🌐 URL Summarization</button>
+                <button class="tab-button" onclick="switchTab('document')">📄 Document Upload</button>
+            </div>
+
+            <div class="input-section">
+                <!-- URL Tab -->
+                <div id="url-tab" class="tab-content active">
+                    <div class="url-input-section">
+                        <h3>Enter URL to Summarize</h3>
+                        <input type="url" id="urlInput" class="url-input" placeholder="https://example.com/article">
+                        <button type="button" class="process-btn" id="processUrlBtn">
+                            🔍 Summarize URL
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Document Upload Tab -->
+                <div id="document-tab" class="tab-content">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📄</div>
+                        <p><strong>Click to select a document</strong> or drag and drop here</p>
+                        <p>Supported formats: PDF, DOCX</p>
+                        <input type="file" id="documentInput" class="file-input" accept=".pdf,.docx">
+                        <button type="button" class="upload-btn" onclick="document.getElementById('documentInput').click()">
+                            Choose Document
+                        </button>
+                    </div>
+                    
+                    <div id="selectedFile" class="selected-file" style="display: none;"></div>
+                    
+                    <div style="text-align: center;">
+                        <button type="button" class="process-btn" id="processDocBtn" style="display: none;">
+                            🔍 Summarize Document
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing content and generating summary... This may take a few moments.</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="result-card">
+                    <div class="result-title">📝 Summary</div>
+                    <div class="summary-text" id="summaryText"></div>
+                </div>
+
+                <div class="source-info" id="sourceInfo">
+                    <div class="result-title">📊 Source Information</div>
+                    <div class="info-grid" id="infoGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let currentTab = 'url';
+
+        // DOM elements
+        const urlInput = document.getElementById('urlInput');
+        const documentInput = document.getElementById('documentInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const selectedFileDiv = document.getElementById('selectedFile');
+        const processUrlBtn = document.getElementById('processUrlBtn');
+        const processDocBtn = document.getElementById('processDocBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const resultsSection = document.getElementById('resultsSection');
+        const summaryText = document.getElementById('summaryText');
+        const infoGrid = document.getElementById('infoGrid');
+
+        // Event listeners
+        documentInput.addEventListener('change', handleFileSelect);
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        uploadArea.addEventListener('click', () => documentInput.click());
+        processUrlBtn.addEventListener('click', processUrl);
+        processDocBtn.addEventListener('click', processDocument);
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+            
+            // Hide results and errors
+            resultsSection.style.display = 'none';
+            hideError();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processFileSelection(file);
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === 'application/pdf' || file.name.endsWith('.docx')) {
+                    processFileSelection(file);
+                } else {
+                    showError('Please select a PDF or DOCX file.');
+                }
+            }
+        }
+
+        function processFileSelection(file) {
+            selectedFile = file;
+            selectedFileDiv.textContent = `Selected: ${file.name}`;
+            selectedFileDiv.style.display = 'block';
+            processDocBtn.style.display = 'inline-block';
+            hideError();
+            resultsSection.style.display = 'none';
+        }
+
+        async function processUrl() {
+            const url = urlInput.value.trim();
+            if (!url) {
+                showError('Please enter a URL.');
+                return;
+            }
+
+            showLoading();
+            hideError();
+            resultsSection.style.display = 'none';
+
+            try {
+                const response = await fetch('/document/summarize/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        source_type: 'URL',
+                        content: url
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayResults(data, url);
+                } else {
+                    showError(data.error || 'Summarization failed. Please try again.');
+                }
+            } catch (err) {
+                showError('Network error. Please check your connection and try again.');
+                console.error('Processing error:', err);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function processDocument() {
+            if (!selectedFile) {
+                showError('Please select a document first.');
+                return;
+            }
+
+            showLoading();
+            hideError();
+            resultsSection.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('document_file', selectedFile);
+
+                const response = await fetch('/document/upload/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayResults(data, selectedFile.name);
+                } else {
+                    showError(data.error || 'Summarization failed. Please try again.');
+                }
+            } catch (err) {
+                showError('Network error. Please check your connection and try again.');
+                console.error('Processing error:', err);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayResults(data, source) {
+            // Display summary
+            summaryText.textContent = data.summary;
+
+            // Display source info
+            infoGrid.innerHTML = '';
+            addInfoItem('Source Type', data.source_type);
+            addInfoItem('Source', source);
+            if (data.extracted_text_length) {
+                addInfoItem('Text Length', `${data.extracted_text_length.toLocaleString()} characters`);
+            }
+            if (data.filename) {
+                addInfoItem('Filename', data.filename);
+            }
+
+            resultsSection.style.display = 'block';
+        }
+
+        function addInfoItem(label, value) {
+            const item = document.createElement('div');
+            item.className = 'info-item';
+            item.innerHTML = `
+                <div class="info-label">${label}</div>
+                <div class="info-value">${value}</div>
+            `;
+            infoGrid.appendChild(item);
+        }
+
+        function showLoading() {
+            loading.style.display = 'block';
+            processUrlBtn.disabled = true;
+            processDocBtn.disabled = true;
+        }
+
+        function hideLoading() {
+            loading.style.display = 'none';
+            processUrlBtn.disabled = false;
+            processDocBtn.disabled = false;
+        }
+
+        function showError(message) {
+            error.textContent = message;
+            error.style.display = 'block';
+        }
+
+        function hideError() {
+            error.style.display = 'none';
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>

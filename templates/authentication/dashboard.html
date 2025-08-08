@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agents Platform - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .welcome-section h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-section p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .agent-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .agent-header {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .agent-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .agent-header p {
+            opacity: 0.9;
+        }
+
+        .agent-body {
+            padding: 1.5rem;
+        }
+
+        .agent-features {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .agent-features li {
+            padding: 0.5rem 0;
+            color: #666;
+            border-bottom: 1px solid #eee;
+        }
+
+        .agent-features li:last-child {
+            border-bottom: none;
+        }
+
+        .agent-features li:before {
+            content: "✓";
+            color: #4CAF50;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .agent-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .agent-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .agent-btn.disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .coming-soon {
+            background: #f8f9fa;
+            color: #6c757d;
+            font-style: italic;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .agents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AI Agents Platform</h1>
+        <div class="user-info">
+            <span>Welcome, {{ user.username }}!</span>
+            <a href="{% url 'authentication:logout' %}" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h2>Welcome to Your AI Assistant Hub</h2>
+            <p>Choose from our powerful AI agents to help you with various tasks</p>
+        </div>
+
+        <div class="agents-grid">
+            <!-- Conversation Analysis Agent -->
+            <div class="agent-card">
+                <div class="agent-header">
+                    <h3>🗣️ Conversation Analysis Agent</h3>
+                    <p>Analyze and extract insights from conversations</p>
+                </div>
+                <div class="agent-body">
+                    <ul class="agent-features">
+                        <li>Sentiment analysis of conversations</li>
+                        <li>Key topic extraction</li>
+                        <li>Conversation summarization</li>
+                        <li>Participant behavior analysis</li>
+                    </ul>
+                    <a href="/conversation/" class="agent-btn">Launch Agent</a>
+                </div>
+            </div>
+
+            <!-- Image Analysis Agent -->
+            <div class="agent-card">
+                <div class="agent-header">
+                    <h3>🖼️ Image Analysis Agent</h3>
+                    <p>Analyze and understand image content</p>
+                </div>
+                <div class="agent-body">
+                    <ul class="agent-features">
+                        <li>Object detection and recognition</li>
+                        <li>Scene understanding</li>
+                        <li>Text extraction from images</li>
+                        <li>Image content description</li>
+                    </ul>
+                    <a href="/image/" class="agent-btn">Launch Agent</a>
+                </div>
+            </div>
+
+            <!-- Document/URL Summarization Agent -->
+            <div class="agent-card">
+                <div class="agent-header">
+                    <h3>📄 Document Summarization Agent</h3>
+                    <p>Summarize documents and web content</p>
+                </div>
+                <div class="agent-body">
+                    <ul class="agent-features">
+                        <li>Document summarization</li>
+                        <li>URL content extraction</li>
+                        <li>Key points identification</li>
+                        <li>Multi-format support</li>
+                    </ul>
+                    <a href="/document/" class="agent-btn">Launch Agent</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
